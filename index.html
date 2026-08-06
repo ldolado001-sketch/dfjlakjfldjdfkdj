@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>수유 (SUYU) - Search Browser</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for dark theme */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+    </style>
+</head>
+<body class="h-full bg-black text-zinc-100 flex flex-col justify-between overflow-hidden selection:bg-zinc-800 selection:text-white">
+
+    <!-- Top Navigation / URL Bar -->
+    <header class="flex items-center justify-between px-4 py-3 bg-zinc-950/80 backdrop-blur border-b border-zinc-800/60 z-10 shrink-0">
+        <div class="flex items-center space-x-3">
+            <div class="flex items-center space-x-1.5">
+                <div class="w-3 h-3 rounded-full bg-zinc-700 hover:bg-red-500 transition cursor-pointer" title="닫기/초기화" onclick="goHome()"></div>
+                <div class="w-3 h-3 rounded-full bg-zinc-700 hover:bg-yellow-500 transition cursor-pointer" title="홈으로" onclick="goHome()"></div>
+                <div class="w-3 h-3 rounded-full bg-zinc-700 hover:bg-green-500 transition cursor-pointer" title="새로고침" onclick="refreshView()"></div>
+            </div>
+            <span class="font-bold tracking-wider text-sm px-2 text-zinc-300 select-none">SUYU</span>
+        </div>
+
+        <!-- Address / Search Bar inside Browser Header -->
+        <div class="flex-1 max-w-xl mx-4">
+            <form id="urlForm" onsubmit="handleAddressSubmit(event)" class="relative flex items-center">
+                <span class="absolute left-3 text-zinc-500 text-xs select-none">https://</span>
+                <input type="text" id="addressBar" placeholder="google.com/search?q=... 또는 검색어 입력" 
+                    class="w-full bg-zinc-900 border border-zinc-800 rounded-lg py-1.5 pl-19 pr-8 text-sm text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-zinc-500 transition">
+                <button type="button" onclick="clearAddress()" class="absolute right-2.5 text-zinc-500 hover:text-zinc-300 text-xs">✕</button>
+            </form>
+        </div>
+
+        <div class="flex items-center space-x-2">
+            <!-- Studio Button -->
+            <button onclick="openStudio()" class="px-3 py-1.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 rounded-lg text-xs font-medium transition flex items-center space-x-1.5 shadow-sm" title="작업실">
+                <span>작업실</span>
+            </button>
+            <button onclick="goHome()" class="p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-zinc-900 transition" title="홈">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 relative flex flex-col items-center justify-center overflow-hidden bg-black">
+        
+        <!-- Home View (Google-inspired clean interface) -->
+        <div id="homeView" class="w-full h-full flex flex-col items-center justify-center p-4 transition-opacity duration-300">
+            <div class="text-center mb-8">
+                <div class="inline-flex flex-col items-center select-none">
+                    <svg class="w-24 h-24 text-white mb-2" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                        <!-- Stylized SY Vector Logo matching user design -->
+                        <path d="M 35 25 C 20 25, 15 45, 30 55 C 50 65, 40 85, 25 85" />
+                        <path d="M 45 45 L 65 20 M 65 20 L 75 25 M 65 20 L 60 32" />
+                        <path d="M 50 50 L 75 75 M 75 75 L 75 60 M 75 75 L 60 75" />
+                    </svg>
+                    <h1 class="text-xl font-bold tracking-[0.25em] text-white uppercase">SUYU</h1>
+                    <p class="text-[10px] text-zinc-500 tracking-[0.3em] uppercase mt-0.5">SEARCH</p>
+                </div>
+            </div>
+
+            <!-- Central Search Box -->
+            <div class="w-full max-w-lg px-4">
+                <form onsubmit="performSearch(event)" class="relative flex items-center shadow-2xl">
+                    <div class="absolute left-4 text-zinc-500 pointer-events-none">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    </div>
+                    <input type="text" id="mainSearchInput" autofocus placeholder="Google 검색 또는 URL 입력..." 
+                        class="w-full bg-zinc-950 border border-zinc-800 rounded-full py-3.5 pl-12 pr-12 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-zinc-500 transition shadow-inner">
+                    <button type="submit" class="absolute right-3 p-1.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-full transition" title="검색">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    </button>
+                </form>
+
+                <!-- Quick Shortcuts -->
+                <div class="flex justify-center items-center space-x-6 mt-8 text-xs text-zinc-400">
+                    <button onclick="quickSearch('GitHub')" class="hover:text-white transition flex items-center space-x-1.5 py-1.5 px-4 bg-zinc-900 border border-zinc-800 rounded-lg shadow-sm hover:border-zinc-700">
+                        <span>GitHub</span>
+                    </button>
+                    <button onclick="quickSearch('AlphaWiki')" class="hover:text-white transition flex items-center space-x-1.5 py-1.5 px-4 bg-zinc-900 border border-zinc-800 rounded-lg shadow-sm hover:border-zinc-700">
+                        <span>알파위키</span>
+                    </button>
+                    <button onclick="quickSearch('Airbnb')" class="hover:text-white transition flex items-center space-x-1.5 py-1.5 px-4 bg-zinc-900 border border-zinc-800 rounded-lg shadow-sm hover:border-zinc-700">
+                        <span>에어비앤비</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Studio View (작업실 화면) -->
+        <div id="studioView" class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center transition-opacity duration-300">
+            <div class="max-w-md w-full bg-zinc-950 border border-zinc-800/80 rounded-2xl p-8 shadow-2xl">
+                <div class="inline-flex p-3 bg-zinc-900 border border-zinc-800 rounded-xl mb-6 text-zinc-300">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                </div>
+                
+                <h2 class="text-2xl font-bold tracking-tight text-white mb-3">수유 작업실에 오신 걸 환영합니다</h2>
+                <p class="text-xs text-zinc-400 leading-relaxed mb-8">
+                    이름이 수유인 이유는 개발자가 수유에서 태어났기 때문
+                </p>
+
+                <button onclick="triggerWorkCheck()" class="w-full py-3 px-4 bg-white hover:bg-zinc-200 text-black font-semibold rounded-xl text-sm transition shadow-lg">
+                    작업하기
+                </button>
+                
+                <div class="mt-6">
+                    <button onclick="goHome()" class="text-xs text-zinc-500 hover:text-zinc-300 transition">
+                        ← 홈으로 돌아가기
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom 18+ Age Verification Modal (경고 창 대용) -->
+        <div id="ageModal" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div class="max-w-sm w-full bg-zinc-900 border border-zinc-800 rounded-2xl p-6 text-center shadow-2xl animate-in fade-in zoom-in duration-200">
+                <div class="w-12 h-12 rounded-full bg-red-500/10 text-red-500 flex items-center justify-center mx-auto mb-4 border border-red-500/20">
+                    <span class="text-lg font-bold">18</span>
+                </div>
+                <h3 class="text-lg font-bold text-white mb-2">접근 제한</h3>
+                <p class="text-xs text-zinc-400 mb-6 leading-relaxed">
+                    18세 이상만 할 수 있습니다. 연령을 확인해 주세요.
+                </p>
+                <div class="flex space-x-3">
+                    <button onclick="closeAgeModal()" class="flex-1 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-xl text-xs font-medium transition">
+                        취소
+                    </button>
+                    <button onclick="confirmAge()" class="flex-1 py-2.5 bg-white hover:bg-zinc-200 text-black rounded-xl text-xs font-semibold transition">
+                        확인
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Banner for New Tab opening -->
+        <div id="noticeBox" class="hidden absolute bottom-12 bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs px-4 py-2 rounded-lg shadow-xl flex items-center space-x-2">
+            <span>새 탭에서 검색 결과를 열었습니다.</span>
+        </div>
+
+    </main>
+
+    <!-- Footer status bar -->
+    <footer class="px-4 py-1.5 bg-zinc-950 border-t border-zinc-900 text-[11px] text-zinc-500 flex justify-between items-center shrink-0">
+        <div id="statusText" class="truncate">수유 브라우저 준비됨</div>
+        <div class="flex items-center space-x-4">
+            <span>검정 테마 모드</span>
+            <span>SUYU v1.1</span>
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const homeView = document.getElementById('homeView');
+        const studioView = document.getElementById('studioView');
+        const ageModal = document.getElementById('ageModal');
+        const mainSearchInput = document.getElementById('mainSearchInput');
+        const addressBar = document.getElementById('addressBar');
+        const statusText = document.getElementById('statusText');
+        const noticeBox = document.getElementById('noticeBox');
+
+        // Open Studio View
+        function openStudio() {
+            homeView.classList.add('hidden');
+            studioView.classList.remove('hidden');
+            addressBar.value = 'suyu.studio/workspace';
+            statusText.textContent = '수유 작업실 로드됨';
+        }
+
+        // Trigger Work Check (18+ Warning Modal)
+        function triggerWorkCheck() {
+            ageModal.classList.remove('hidden');
+        }
+
+        // Close Age Modal
+        function closeAgeModal() {
+            ageModal.classList.add('hidden');
+        }
+
+        // Confirm Age Action
+        function confirmAge() {
+            ageModal.classList.add('hidden');
+            statusText.textContent = '작업 권한이 확인되었습니다.';
+        }
+
+        // Handle main search submission
+        function performSearch(event) {
+            event.preventDefault();
+            const query = mainSearchInput.value.trim();
+            if (!query) return;
+
+            loadQueryOrUrl(query);
+        }
+
+        // Handle URL bar submission
+        function handleAddressSubmit(event) {
+            event.preventDefault();
+            const val = addressBar.value.trim();
+            if (!val) return;
+
+            loadQueryOrUrl(val);
+        }
+
+        // Core URL/Query handling logic (Opens in a clean new tab securely)
+        function loadQueryOrUrl(input) {
+            let targetUrl = '';
+
+            if (input.startsWith('http://') || input.startsWith('https://')) {
+                targetUrl = input;
+            } else if (input.includes('.') && !input.includes(' ')) {
+                targetUrl = 'https://' + input;
+            } else {
+                targetUrl = `https://www.google.com/search?q=${encodeURIComponent(input)}`;
+            }
+
+            // Update address bar
+            addressBar.value = targetUrl.replace(/^https?:\/\//, '');
+            statusText.textContent = `연결됨: ${targetUrl}`;
+
+            // Open in a new tab safely
+            window.open(targetUrl, '_blank');
+
+            // Show subtle notification
+            noticeBox.classList.remove('hidden');
+            setTimeout(() => {
+                noticeBox.classList.add('hidden');
+            }, 3000);
+        }
+
+        // Quick search buttons handler for recommended apps
+        function quickSearch(site) {
+            if (site === 'GitHub') {
+                loadQueryOrUrl('https://github.com');
+            } else if (site === 'AlphaWiki') {
+                loadQueryOrUrl('https://alphawiki.org');
+            } else if (site === 'Airbnb') {
+                loadQueryOrUrl('https://www.airbnb.co.kr');
+            }
+        }
+
+        // Return to home view
+        function goHome() {
+            studioView.classList.add('hidden');
+            ageModal.classList.add('hidden');
+            homeView.classList.remove('hidden');
+            addressBar.value = '';
+            mainSearchInput.value = '';
+            statusText.textContent = '수유 브라우저 홈';
+            mainSearchInput.focus();
+        }
+
+        // Refresh view
+        function refreshView() {
+            goHome();
+            statusText.textContent = '홈으로 초기화됨';
+        }
+
+        // Clear address bar text
+        function clearAddress() {
+            addressBar.value = '';
+            addressBar.focus();
+        }
+
+        // Keyboard shortcut handling
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                goHome();
+            }
+        });
+    </script>
+</body>
+</html>
